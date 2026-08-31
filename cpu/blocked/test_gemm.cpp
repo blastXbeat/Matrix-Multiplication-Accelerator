@@ -1,72 +1,58 @@
+#include "benchmarks/common/io_utils.hpp"
 #include <iostream>
-#include <cassert>
-#include <cmath>
 #include <vector>
+#include <string>
 using namespace std;
 
+// Forward declaration of blocked GEMM kernel
 void gemm_blocked(
     const vector<double>& A,
     const vector<double>& B,
     vector<double>& C,
-    size_t M, size_t N, size_t K, size_t BLOCK_SIZE
+    size_t M, size_t N, size_t K,
+    size_t BLOCK_SIZE
 );
 
-int main(){
-    size_t M = 4;
-    size_t N = 4;
-    size_t K = 4;
-    size_t BLOCK_SIZE = 2;
-    vector<double> A(M * K);
-    vector<double> B(K * N);
+int main(int argc, char* argv[]) {
+    // Default matrix parameters
+    size_t M = 512;
+    size_t N = 512;
+    size_t K = 512;
+    size_t BLOCK_SIZE = 64;
+    string test_dir = "verification/data/random/square/square_512/";
+
+    // Allow CLI overrides: ./test_runner <test_dir> <M> <N> <K> [BLOCK_SIZE]
+    if (argc >= 5) {
+        test_dir = argv[1];
+        M = stoul(argv[2]);
+        N = stoul(argv[3]);
+        K = stoul(argv[4]);
+        if (argc >= 6) {
+            BLOCK_SIZE = stoul(argv[5]);
+        }
+    }
+
+    cout << "Testing Blocked GEMM with dataset from: " << test_dir << endl;
+    cout << "Dimensions: [" << M << "x" << K << "] * [" << K << "x" << N 
+         << "] | Block Size: " << BLOCK_SIZE << endl;
+
+    // 1. Load prewritten inputs and golden reference
+    vector<double> A = load_matrix_bin(test_dir + "A.bin", M * K);
+    vector<double> B = load_matrix_bin(test_dir + "B.bin", K * N);
+    vector<double> C_ref = load_matrix_bin(test_dir + "C_ref.bin", M * N);
     vector<double> C(M * N, 0.0);
 
-    // Initialize matrices A and B with some values
-    // A =
-    // [ 1  2  3  4 ]
-    // [ 2  3  4  5 ]
-    // [ 3  4  5  6 ]
-    // [ 4  5  6  7 ]
-    for (size_t i = 0; i < M; ++i) {
-        for (size_t k = 0; k < K; ++k) {
-            A[i * K + k] = i + k + 1; // Example initialization
-        }
-    }
-
-    // B =
-    // [ 1  2  3  4 ]
-    // [ 2  3  4  5 ]
-    // [ 3  4  5  6 ]
-    // [ 4  5  6  7 ]   
-    for (size_t k = 0; k < K; ++k) {
-        for (size_t j = 0; j < N; ++j) {
-            B[k * N + j] = k + j + 1; // Example initialization
-        }
-    }
-
-    // Call the blocked GEMM function
+    // 2. Run blocked kernel
     gemm_blocked(A, B, C, M, N, K, BLOCK_SIZE);
 
-    // Expected C = 
-    // [ 30  40  50  60 ]
-    // [ 40  54  68  82 ]
-    // [ 50  68  86 104 ]
-    // [ 60  82 104 126 ]
+    // 3. Verify numerical accuracy (tolerance set to 1e-7)
+    bool passed = verify_accuracy(C, C_ref, 1e-7);
 
-    vector<double> expected_C = {
-    30, 40, 50, 60,
-    40, 54, 68, 82,
-    50, 68, 86, 104,
-    60, 82, 104, 126
-    };
-
-    // Verify the result
-    for (size_t i = 0; i < M; ++i) {
-        for (size_t j = 0; j < N; ++j) {
-            cout << "C[" << i << "][" << j << "] = " << C[i * N + j] << ", expected = " << expected_C[i * N + j] << endl;
-            assert(abs(C[i * N + j] - expected_C[i * N + j]) < 1e-9);
-        }
+    if (passed) {
+        cout << "Blocked GEMM test passed!" << endl;
+        return 0;
+    } else {
+        cerr << "Blocked GEMM test FAILED accuracy check!" << endl;
+        return 1;
     }
-
-    cout << "Test passed!" << endl;
-    return 0;
 }

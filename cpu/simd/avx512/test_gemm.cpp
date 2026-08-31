@@ -1,10 +1,10 @@
-#include <immintrin.h>
-#include <vector>
+#include "benchmarks/common/io_utils.hpp"
 #include <iostream>
-#include <cassert>
-#include <cmath>
+#include <vector>
+#include <string>
 using namespace std;
 
+// Forward declaration of AVX-512 GEMM kernel
 void gemm_avx512(
     const vector<double>& A,
     const vector<double>& B,
@@ -14,41 +14,41 @@ void gemm_avx512(
     size_t K    
 );
 
-int main(){
-    size_t M = 18;
-    size_t N = 18;
-    size_t K = 18;
+int main(int argc, char* argv[]) {
+    // Default matrix parameters
+    size_t M = 512;
+    size_t N = 512;
+    size_t K = 512;
+    string test_dir = "verification/data/random/square/square_512/";
 
-    vector<double> A(M * K);
-    vector<double> B(K * N);
-    vector<double> C(M * N);
-    
-    // Set values for A and B as [1, 2, 3, ..., M*K] and [1, 2, 3, ..., K*N]
-
-    for (size_t i = 0; i < A.size(); ++i) {
-        A[i] = static_cast<double>(i + 1);
+    // Allow CLI overrides: ./test_runner <test_dir> <M> <N> <K>
+    if (argc >= 5) {
+        test_dir = argv[1];
+        M = stoul(argv[2]);
+        N = stoul(argv[3]);
+        K = stoul(argv[4]);
     }
 
-    for (size_t i = 0; i < B.size(); ++i) {
-        B[i] = static_cast<double>(i + 1);
-    }
+    cout << "Testing AVX-512 SIMD GEMM with dataset from: " << test_dir << endl;
+    cout << "Dimensions: [" << M << "x" << K << "] * [" << K << "x" << N << "]" << endl;
 
-    // Call the gemm_avx2 function
+    // 1. Ingest prewritten inputs and golden reference
+    vector<double> A = load_matrix_bin(test_dir + "A.bin", M * K);
+    vector<double> B = load_matrix_bin(test_dir + "B.bin", K * N);
+    vector<double> C_ref = load_matrix_bin(test_dir + "C_ref.bin", M * N);
+    vector<double> C(M * N, 0.0);
+
+    // 2. Run AVX-512 vectorized kernel
     gemm_avx512(A, B, C, M, N, K);
 
-    // Expect C to be a matrix where each element is the sum of products of corresponding elements from A and B
-    // Assert that the result is as expected
-    for (size_t i = 0; i < M; ++i) {
-        for (size_t j = 0; j < N; ++j) {
-            double expected_value = 0.0;
-            for (size_t k = 0; k < K; ++k) {
-                expected_value += A[i * K + k] * B[k * N + j];
-            }
-            assert(abs(C[i * N + j] - expected_value) < 1e-9);
-        }
-    }
-    
-    cout << "AVX2 GEMM test passed!" << endl;
+    // 3. Verify numerical accuracy (tolerance set to 1e-7)
+    bool passed = verify_accuracy(C, C_ref, 1e-7);
 
-    return 0;
+    if (passed) {
+        cout << "AVX-512 GEMM test passed!" << endl;
+        return 0;
+    } else {
+        cerr << "AVX-512 GEMM test FAILED accuracy check!" << endl;
+        return 1;
+    }
 }

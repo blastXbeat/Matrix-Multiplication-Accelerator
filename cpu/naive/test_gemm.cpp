@@ -1,16 +1,10 @@
-#include <cassert>
-#include <cmath>
+#include "benchmarks/common/io_utils.hpp"
 #include <iostream>
 #include <vector>
+#include <string>
 using namespace std;
 
-// Function Decelaration
-void gemm_vector(
-    const vector<vector<double>>& A,
-    const vector<vector<double>>& B,
-    vector<vector<double>>& C
-);
-
+// Forward declaration for the naive 1D contiguous kernel
 void gemm_contiguos(
     const vector<double>& A,
     const vector<double>& B,
@@ -18,47 +12,42 @@ void gemm_contiguos(
     size_t M, size_t N, size_t K
 );
 
-int main()
-{
-    // A = [1 2]
-    //     [3 4]
+int main(int argc, char* argv[]) {
+    // Default matrix dimensions
+    size_t M = 512;
+    size_t N = 512;
+    size_t K = 512;
+    string test_dir = "verification/data/random/square/square_512/";
 
-    vector<vector<double>> A = {
-        {1, 2},
-        {3, 4}
-    };
+    // Allow overriding test directory and dimensions via CLI:
+    // ./test_runner <test_dir> <M> <N> <K>
+    if (argc >= 5) {
+        test_dir = argv[1];
+        M = stoul(argv[2]);
+        N = stoul(argv[3]);
+        K = stoul(argv[4]);
+    }
 
-    // B = [5 6]
-    //     [7 8]
-    vector<vector<double>> B = {
-        {5, 6},
-        {7, 8}
-    };
+    cout << "Testing Naive GEMM with dataset from: " << test_dir << endl;
+    cout << "Dimensions: [" << M << "x" << K << "] * [" << K << "x" << N << "]" << endl;
 
-    // Expected
-    // C = [19 22]
-    //     [43 50]
-    vector<vector<double>> C(2, vector<double>(2));
+    // 1. Load precomputed inputs and golden reference solution
+    vector<double> A = load_matrix_bin(test_dir + "A.bin", M * K);
+    vector<double> B = load_matrix_bin(test_dir + "B.bin", K * N);
+    vector<double> C_ref = load_matrix_bin(test_dir + "C_ref.bin", M * N);
+    vector<double> C(M * N, 0.0);
 
-    gemm_vector(A, B, C);
+    // 2. Execute naive kernel
+    gemm_contiguos(A, B, C, M, N, K);
 
-    assert(C[0][0] == 19);
-    assert(C[0][1] == 22);
-    assert(C[1][0] == 43);
-    assert(C[1][1] == 50);
+    // 3. Verify accuracy (tolerance set to 1e-7)
+    bool passed = verify_accuracy(C, C_ref, 1e-7);
 
-    // Contiguous version
-    vector<double> A_contig = {1, 2, 3, 4}; // 2x2 matrix
-    vector<double> B_contig = {5, 6, 7, 8}; // 2x2 matrix
-    vector<double> C_contig(4); // 2x2 matrix
-
-    gemm_contiguos(A_contig, B_contig, C_contig, 2, 2, 2);
-
-    assert(C_contig[0] == 19);
-    assert(C_contig[1] == 22);
-    assert(C_contig[2] == 43);
-    assert(C_contig[3] == 50);
-
-    cout << "All tests passed!" << endl;
-    return 0;
+    if (passed) {
+        cout << "Naive GEMM test passed!" << endl;
+        return 0;
+    } else {
+        cerr << "Naive GEMM test FAILED accuracy check!" << endl;
+        return 1;
+    }
 }

@@ -3,7 +3,7 @@
 #include <cassert>
 using namespace std;
 
-void gemm_contiguos(const vector<double>& A, const vector<double>& B, vector<double>& C, size_t M, size_t N, size_t K) {
+void gemm_loop_reord(const vector<double>& A, const vector<double>& B, vector<double>& C, size_t M, size_t N, size_t K) {
     assert(A.size() == M * K);
     assert(B.size() == K * N);
     assert(C.size() == M * N);

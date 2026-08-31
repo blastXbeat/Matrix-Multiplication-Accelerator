@@ -1,45 +1,52 @@
-#include <cassert>
-#include <cmath>
+#include "benchmarks/common/io_utils.hpp"
 #include <iostream>
 #include <vector>
+#include <string>
 using namespace std;
 
-// Function Decelaration
-void gemm_vector(
-    const vector<vector<double>>& A,
-    const vector<vector<double>>& B,
-    vector<vector<double>>& C
-);
-
-void gemm_contiguos(
+// Forward declaration for the loop-reordered kernel
+void gemm_loop_reord(
     const vector<double>& A,
     const vector<double>& B,
     vector<double>& C,
     size_t M, size_t N, size_t K
 );
 
-int main()
-{
-    // A = [1 2]
-    //     [3 4]
-    vector<double> A_contig = {1, 2, 3, 4}; // 2x2 matrix
+int main(int argc, char* argv[]) {
+    // Default matrix dimensions
+    size_t M = 512;
+    size_t N = 512;
+    size_t K = 512;
+    string test_dir = "verification/data/random/square/square_512/";
 
-    // B = [5 6]
-    //     [7 8]
-    vector<double> B_contig = {5, 6, 7, 8}; // 2x2 matrix
-    
-    // Expected
-    // C = [19 22]
-    //     [43 50]
-    vector<double> C_contig(4); // 2x2 matrix
-    
-    gemm_contiguos(A_contig, B_contig, C_contig, 2, 2, 2);
+    // Allow CLI overrides: ./test_runner <test_dir> <M> <N> <K>
+    if (argc >= 5) {
+        test_dir = argv[1];
+        M = stoul(argv[2]);
+        N = stoul(argv[3]);
+        K = stoul(argv[4]);
+    }
 
-    assert(C_contig[0] == 19);
-    assert(C_contig[1] == 22);
-    assert(C_contig[2] == 43);
-    assert(C_contig[3] == 50);
+    cout << "Testing Loop-Reordered GEMM with dataset from: " << test_dir << endl;
+    cout << "Dimensions: [" << M << "x" << K << "] * [" << K << "x" << N << "]" << endl;
 
-    cout << "All tests passed!" << endl;
-    return 0;
+    // 1. Load inputs and precomputed golden reference
+    vector<double> A = load_matrix_bin(test_dir + "A.bin", M * K);
+    vector<double> B = load_matrix_bin(test_dir + "B.bin", K * N);
+    vector<double> C_ref = load_matrix_bin(test_dir + "C_ref.bin", M * N);
+    vector<double> C(M * N, 0.0);
+
+    // 2. Run loop reordered kernel
+    gemm_loop_reord(A, B, C, M, N, K);
+
+    // 3. Verify accuracy (tolerance set to 1e-7)
+    bool passed = verify_accuracy(C, C_ref, 1e-7);
+
+    if (passed) {
+        cout << "Loop-Reordered GEMM test passed!" << endl;
+        return 0;
+    } else {
+        cerr << "Loop-Reordered GEMM test FAILED accuracy check!" << endl;
+        return 1;
+    }
 }
