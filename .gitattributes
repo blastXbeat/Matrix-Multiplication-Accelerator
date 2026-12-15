@@ -1,2 +1,2 @@
-*.cu linguist-language=Cuda
-*.cuh linguist-language=Cuda
+*.cu linguist-language=Cuda -linguist-vendored -linguist-generated
+*.cuh linguist-language=Cuda -linguist-vendored -linguist-generated
