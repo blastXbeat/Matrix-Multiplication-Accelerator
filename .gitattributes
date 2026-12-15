@@ -1,2 +1,12 @@
-*.cu linguist-language=Cuda -linguist-vendored -linguist-generated
-*.cuh linguist-language=Cuda -linguist-vendored -linguist-generated
+# CUDA source files
+*.cu linguist-language=CUDA
+*.cuh linguist-language=CUDA
+
+# C++ source files
+*.cpp linguist-language=C++
+*.hpp linguist-language=C++
+*.cc linguist-language=C++
+*.h linguist-language=C++
+
+# Python source files
+*.py linguist-language=Python
