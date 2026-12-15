@@ -1,0 +1,138 @@
+# ============================================================
+# Matrix Multiplication Accelerator - .gitignore
+# ============================================================
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# C / C++ build artifacts
+/build/
+/bin/
+obj/
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+install_manifest.txt
+Makefile.old
+compile_commands.json
+.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+ENV/
+.env
+*.egg-info/
+dist/
+*.egg
+pip-wheel-metadata/
+
+# CUDA
+*.ptx
+*.cubin
+*.fatbin
+*.nvbin
+*.nsys-rep
+*.ncu-rep
+*.qdrep
+*.sqlite
+
+# Benchmark results: raw/ is tracked, everything derived is regenerable
+benchmarks/results/processed/*
+benchmarks/results/md/*
+benchmarks/results/plots/*
+!benchmarks/results/processed/.gitkeep
+!benchmarks/results/md/.gitkeep
+!benchmarks/results/plots/.gitkeep
+
+# Generated datasets (regenerate via verification/utils/generators.py)
+*.bin
+*.npy
+*.npz
+*.dat
+verification/data/*
+!verification/data/.gitkeep
+
+# RTL simulation artifacts
+*.vcd
+*.fst
+*.wlf
+*.ghw
+*.log
+a.out
+*.vvp
+obj_dir/
+Verilator__*
+/work/
+transcript
+vsim.wlf
+*.ucdb
+sim_build/
+results.xml
+
+# Xilinx Vivado
+.vivado/
+*.jou
+*.str
+*.xpr
+*.xise
+*.runs/
+*.cache/
+*.hw/
+*.sim/
+*.gen/
+*.ip_user_files/
+*.srcs/
+
+# Quartus
+/fpga/db/
+/fpga/incremental_db/
+*.qpf
+*.qsf
+*.sof
+*.pof
+*.rpt
+
+# Synthesis / FPGA reports
+synthesis/reports/*
+fpga/reports/*
+!synthesis/reports/.gitkeep
+!fpga/reports/.gitkeep
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+
+# Profiling
+*.prof
+*.profraw
+gmon.out
+perf.data
+perf.data.old
