@@ -10,6 +10,7 @@
 
 #include "benchmarks/common/io_utils.hpp"
 
+//check for CUDA errors
 #define CHECK_CUDA(call)                                                       \
     do {                                                                       \
         cudaError_t err = (call);                                              \
@@ -20,6 +21,7 @@
         }                                                                      \
     } while (0)
 
+//check for cuBLAS errors
 #define CHECK_CUBLAS(call)                                                     \
     do {                                                                       \
         cublasStatus_t status = (call);                                        \
@@ -117,11 +119,13 @@ int main(int argc, char* argv[]) {
         CHECK_CUDA(cudaMemcpy(d_B, h_B.data(), size_B, cudaMemcpyHostToDevice));
         nvtxRangePop();
 
+        // Create matrix layouts and matmul descriptor for FP32
         CHECK_CUBLAS(cublasLtMatrixLayoutCreate(&matA_fp32, CUDA_R_32F, K, M, K));
         CHECK_CUBLAS(cublasLtMatrixLayoutCreate(&matB_fp32, CUDA_R_32F, N, K, N));
         CHECK_CUBLAS(cublasLtMatrixLayoutCreate(&matC_fp32, CUDA_R_32F, N, M, N));
         CHECK_CUBLAS(cublasLtMatmulDescCreate(&matmulDesc_fp32, CUBLAS_COMPUTE_32F, CUDA_R_32F));
 
+        // Set attributes for the matmul descriptor
         const cublasOperation_t transa = CUBLAS_OP_N;
         const cublasOperation_t transb = CUBLAS_OP_N;
         CHECK_CUBLAS(cublasLtMatmulDescSetAttribute(
@@ -129,6 +133,7 @@ int main(int argc, char* argv[]) {
         CHECK_CUBLAS(cublasLtMatmulDescSetAttribute(
             matmulDesc_fp32, CUBLASLT_MATMUL_DESC_TRANSB, &transb, sizeof(transb)));
 
+        // Set alpha and beta values for the GEMM operation
         const float alpha = 1.0f;
         const float beta = 0.0f;
 
@@ -148,12 +153,14 @@ int main(int argc, char* argv[]) {
             nvtxRangePop();
         }
 
+        // Clear the output buffer before timing
         CHECK_CUDA(cudaMemset(d_C, 0, size_C));
         CHECK_CUDA(cudaDeviceSynchronize());
 
         CHECK_CUDA(cudaEventCreate(&start));
         CHECK_CUDA(cudaEventCreate(&stop));
 
+        // Perform GEMM and time it
         nvtxRangePush("Kernel Execution");
         CHECK_CUDA(cudaEventRecord(start, 0));
         CHECK_CUBLAS(cublasLtMatmul(

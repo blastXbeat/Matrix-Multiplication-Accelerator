@@ -9,6 +9,7 @@ using namespace std;
 
 #define TILE_SIZE 16
 
+// Kernel declaration for tiled matrix multiplication
 __global__ void tiled_matmul(float* A, float* B, float* C, int M, int N, int K) {
     __shared__ float sharedA[TILE_SIZE][TILE_SIZE];
     __shared__ float sharedB[TILE_SIZE][TILE_SIZE];
@@ -73,7 +74,7 @@ int main(int argc, char* argv[]) {
     size_t elems_B = static_cast<size_t> (K) * N ;
     size_t elems_C = static_cast<size_t> (M) * N ;
     
-    // 1. Load precomputed inputs and golden reference solution
+    //Load precomputed inputs and golden reference solution
     vector<double> A = load_matrix_bin(test_dir + "A.bin", elems_A);
     vector<double> B = load_matrix_bin(test_dir + "B.bin", elems_B);
     vector<double> C_ref = load_matrix_bin(test_dir + "C_ref.bin", elems_C);
@@ -125,6 +126,7 @@ int main(int argc, char* argv[]) {
     cudaEventCreate(&start);
     cudaEventCreate(&stop);
 
+    // Perform GEMM and time it
     nvtxRangePush("Kernel Execution");
     cudaEventRecord(start, 0);
     tiled_matmul<<<gridDim, blockDim>>>(d_A, d_B, d_C, M ,N ,K);
@@ -136,6 +138,7 @@ int main(int argc, char* argv[]) {
     cudaEventElapsedTime(&elapsed_ms, start, stop);
     double elapsed_sec = static_cast<double>(elapsed_ms) / 1000.0;
 
+    // Destroy CUDA events
     cudaEventDestroy(start);
     cudaEventDestroy(stop);
 

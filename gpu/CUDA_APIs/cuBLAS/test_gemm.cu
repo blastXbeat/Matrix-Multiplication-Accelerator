@@ -10,6 +10,7 @@
 #include <vector>
 using namespace std;
 
+//check for CUDA errors
 #define CHECK_CUDA(call) { \
     cudaError_t err = call; \
     if (err != cudaSuccess) { \
@@ -18,6 +19,7 @@ using namespace std;
     } \
 }
 
+//check for cuBLAS errors
 #define CHECK_CUBLAS(call) { \
     cublasStatus_t status = call; \
     if (status != CUBLAS_STATUS_SUCCESS) { \
@@ -110,6 +112,7 @@ int main(int argc, char* argv[]) {
     CHECK_CUDA(cudaEventCreate(&start));
     CHECK_CUDA(cudaEventCreate(&stop));
 
+    // Perform GEMM and time it
     nvtxRangePush("Kernel Execution");
     CHECK_CUDA(cudaEventRecord(start, 0));
     CHECK_CUBLAS(cublasSgemm(handle, CUBLAS_OP_N, CUBLAS_OP_N, N, M, K, &alpha, d_B, N, d_A, K, &beta, d_C, N));
@@ -121,6 +124,7 @@ int main(int argc, char* argv[]) {
     CHECK_CUDA(cudaEventElapsedTime(&elapsed_ms, start, stop));
     double elapsed_sec = static_cast<double>(elapsed_ms) / 1000.0;
 
+    // Clean up CUDA events
     CHECK_CUDA(cudaEventDestroy(start));
     CHECK_CUDA(cudaEventDestroy(stop));
 

@@ -77,11 +77,13 @@ int main(int argc, char* argv[]) {
     cudaMalloc(&d_C, size_C);
     nvtxRangePop();
 
+    // Copy input matrices from host to device
     nvtxRangePush("Memory Copy H2D");
     cudaMemcpy(d_A, h_A.data(), size_A, cudaMemcpyHostToDevice);
     cudaMemcpy(d_B, h_B.data(), size_B, cudaMemcpyHostToDevice);
     nvtxRangePop();
 
+    // Define grid and block dimensions for the kernel launch
     dim3 threadsPerBlock(BLOCK_SIZE, BLOCK_SIZE);
     dim3 numBlocks((N + BLOCK_SIZE - 1) / BLOCK_SIZE, (M + BLOCK_SIZE - 1) / BLOCK_SIZE);
 
@@ -104,6 +106,7 @@ int main(int argc, char* argv[]) {
     cudaEventCreate(&start);
     cudaEventCreate(&stop);
 
+    // Perform GEMM and time it
     nvtxRangePush("Kernel Execution");
     cudaEventRecord(start, 0);
     gemm<<<numBlocks, threadsPerBlock>>>(d_A, d_B, d_C, M, N, K);
@@ -115,6 +118,7 @@ int main(int argc, char* argv[]) {
     cudaEventElapsedTime(&elapsed_ms, start, stop);
     double elapsed_sec = static_cast<double>(elapsed_ms) / 1000.0;
 
+    // Destroy CUDA events
     cudaEventDestroy(start);
     cudaEventDestroy(stop);
 

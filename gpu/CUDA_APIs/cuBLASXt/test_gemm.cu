@@ -13,6 +13,7 @@
 
 #include "benchmarks/common/io_utils.hpp"
 
+//check for CUDA errors
 #define CHECK_CUBLAS(call)                                                       \
     do {                                                                         \
         cublasStatus_t status = (call);                                          \
@@ -78,9 +79,11 @@ int main(int argc, char* argv[]) {
     std::vector<double>().swap(A);
     std::vector<double>().swap(B);
 
+    // Initialize cuBLASXt
     cublasXtHandle_t handle = nullptr;
     CHECK_CUBLAS(cublasXtCreate(&handle));
 
+    // Select devices for cuBLASXt
     int devices[1] = {0};
     cublasStatus_t status = cublasXtDeviceSelect(handle, 1, devices);
     if (status != CUBLAS_STATUS_SUCCESS) {
@@ -114,6 +117,7 @@ int main(int argc, char* argv[]) {
     // Reset h_C outside the timed window
     std::fill(h_C.begin(), h_C.end(), 0.0f);
 
+    // Start timing the GEMM operation
     nvtxRangePush("Kernel Execution");
     const auto t0 = std::chrono::steady_clock::now();
     status = cublasXtSgemm(handle, CUBLAS_OP_N, CUBLAS_OP_N,
@@ -124,6 +128,7 @@ int main(int argc, char* argv[]) {
     const auto t1 = std::chrono::steady_clock::now();
     nvtxRangePop();
 
+    // Destroy the cuBLASXt handle
     cublasXtDestroy(handle);
 
     if (status != CUBLAS_STATUS_SUCCESS) {
