@@ -136,3 +136,6 @@ fpga/reports/*
 gmon.out
 perf.data
 perf.data.old
+
+# raw benchmark CSVs (local only)
+benchmarks/results/raw/*.csv
