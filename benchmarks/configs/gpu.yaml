@@ -1,0 +1,67 @@
+build_settings:
+  compiler: "nvcc"
+  std: "-std=c++17"
+  default_opt_level: "-O3"
+  common_flags:
+    - "-Xcompiler"
+    - "-Wall,-Wextra"
+  include_dirs:
+    - "."            # <-- Allows #include "benchmarks/common/io_utils.hpp" to work
+    - "gpu"
+
+  output_dir: "bin/gpu"
+
+runner:
+  results_dir: benchmarks/results/raw
+  repeats: 5            # how many times each binary is launched
+  warmup_launches: 0    # the CUDA code will do its own warmup now
+
+implementations:
+  - name: cuda_naive
+    description: "Baseline naive CUDA GEMM kernel"
+    source_dir: "gpu/cuda_naive"
+    sources:
+      - "gpu/cuda_naive/test_gemm.cu"
+    flags: []
+    libraries: []
+    binary_name: "gemm_cuda_naive"
+
+  - name: cuda_tiled
+    description: "Shared-memory tiled CUDA GEMM kernel"
+    source_dir: "gpu/cuda_tiled"
+    sources:
+      - "gpu/cuda_tiled/test_gemm.cu"
+    flags: []
+    libraries: []
+    binary_name: "gemm_cuda_tiled"
+
+  - name: cublas
+    description: "cuBLAS accelerated GEMM implementation"
+    source_dir: "gpu/CUDA_APIs/cuBLAS"
+    sources:
+      - "gpu/CUDA_APIs/cuBLAS/test_gemm.cu"
+    flags: []
+    libraries:
+      - "-lcublas"
+    binary_name: "gemm_cublas"
+
+  - name: cublaslt
+    description: "cuBLASLt accelerated GEMM implementation"
+    source_dir: "gpu/CUDA_APIs/cuBLASLt"
+    sources:
+      - "gpu/CUDA_APIs/cuBLASLt/test_gemm.cu"
+    flags: []
+    libraries:
+      - "-lcublas"
+      - "-lcublasLt"
+    binary_name: "gemm_cublaslt"
+
+  - name: cublasxt
+    description: "cuBLASXt accelerated GEMM implementation"
+    source_dir: "gpu/CUDA_APIs/cuBLASXt"
+    sources:
+      - "gpu/CUDA_APIs/cuBLASXt/test_gemm.cu"
+    flags: []
+    libraries:
+      - "-lcublas"
+    binary_name: "gemm_cublasxt"

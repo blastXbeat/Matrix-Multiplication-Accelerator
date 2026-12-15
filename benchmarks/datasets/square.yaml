@@ -1,0 +1,40 @@
+cases:
+  - name: square_16
+    M: 16
+    K: 16
+    N: 16
+
+  - name: square_32
+    M: 32
+    K: 32
+    N: 32
+
+  - name: square_64
+    M: 64
+    K: 64
+    N: 64
+
+  - name: square_128
+    M: 128
+    K: 128
+    N: 128
+
+  - name: square_256
+    M: 256
+    K: 256
+    N: 256
+
+  - name: square_512
+    M: 512
+    K: 512
+    N: 512
+
+  - name: square_1024
+    M: 1024
+    K: 1024
+    N: 1024
+
+  - name: square_2048
+    M: 2048
+    K: 2048
+    N: 2048

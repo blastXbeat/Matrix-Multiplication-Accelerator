@@ -1,0 +1,83 @@
+build_settings:
+  compiler: "g++"
+  std: "-std=c++17"
+  default_opt_level: "-O3"
+  common_flags:
+    - "-Wall"
+    - "-Wextra"
+  include_dirs:
+    - "."            # <-- Allows #include "benchmarks/common/io_utils.hpp" to work
+    - "cpu"
+
+  output_dir: "bin/cpu"
+
+runner:
+  results_dir: benchmarks/results/raw
+  repeats: 5            # how many times each binary is launched
+  warmup_launches: 0    # the C++ code will do its own warmup now
+
+implementations:
+  - name: naive
+    description: "Standard triple-loop baseline GEMM"
+    source_dir: "cpu/naive"
+    sources:
+      - "cpu/naive/test_gemm.cpp"
+    flags: []
+    libraries: []
+    binary_name: "gemm_naive"
+
+  - name: blas
+    description: "OpenBLAS accelerated GEMM implementation"
+    source_dir: "cpu/blas"
+    sources:
+      - "cpu/blas/test_gemm.cpp"
+    flags: []
+    libraries:
+      - "-lopenblas"
+      - "-lpthread"
+    binary_name: "gemm_blas"
+
+  - name: blocked
+    description: "Cache-blocked / tiled matrix multiplication"
+    source_dir: "cpu/blocked"
+    sources:
+      - "cpu/blocked/test_gemm.cpp"
+    flags: []
+    libraries: []
+    binary_name: "gemm_blocked"
+    block_size: 64
+
+  - name: simd
+    description: "SIMD vectorized (AVX2 / FMA) GEMM implementation"
+    source_dir: "cpu/simd/avx2"
+    sources:
+      - "cpu/simd/avx2/test_gemm.cpp"
+    flags:
+      - "-mavx2"
+      - "-mfma"
+    libraries: []
+    binary_name: "gemm_simd"
+
+  - name: openmp
+    description: "Multi-threaded OpenMP GEMM implementation"
+    source_dir: "cpu/openmp"
+    sources:
+      - "cpu/openmp/test_gemm.cpp"
+    flags:
+      - "-fopenmp"
+    libraries:
+      - "-fopenmp"
+    binary_name: "gemm_openmp"
+
+  - name: optimized
+    description: "Combined optimizations (tiling + SIMD + multithreading)"
+    source_dir: "cpu/optimized"
+    sources:
+      - "cpu/optimized/test_gemm.cpp"
+    flags:
+      - "-mavx2"
+      - "-mfma"
+      - "-fopenmp"
+    libraries:
+      - "-fopenmp"
+    binary_name: "gemm_optimized"

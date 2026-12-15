@@ -1,0 +1,35 @@
+cases:
+  - name: wide_output
+    M: 128
+    K: 256
+    N: 1024
+
+  - name: tall_output
+    M: 1024
+    K: 256
+    N: 128
+
+  - name: wide_input
+    M: 128
+    K: 1024
+    N: 256
+
+  - name: tall_input
+    M: 1024
+    K: 128
+    N: 256
+
+  - name: skinny_gemm
+    M: 1024
+    K: 32
+    N: 1024
+
+  - name: small_output
+    M: 1024
+    K: 1024
+    N: 64
+
+  - name: large_output
+    M: 64
+    K: 1024
+    N: 1024
